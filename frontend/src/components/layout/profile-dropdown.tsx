@@ -1,0 +1,6 @@
+"use client";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { LogOut, UserCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/stores/auth-store";
+export function ProfileDropdown() { const user = useAuthStore((state) => state.user); const logout = useAuthStore((state) => state.logout); const router = useRouter(); return <DropdownMenu.Root><DropdownMenu.Trigger className="flex items-center gap-2 rounded-xl border px-2 py-1.5 text-sm outline-none"><UserCircle className="size-5" /><span className="hidden sm:inline">{user?.name ?? "Account"}</span></DropdownMenu.Trigger><DropdownMenu.Portal><DropdownMenu.Content className="z-50 mt-2 min-w-48 rounded-xl border bg-card p-1 shadow-xl"><DropdownMenu.Label className="px-2 py-1.5 text-xs text-muted-foreground">{user?.email}</DropdownMenu.Label><DropdownMenu.Separator className="my-1 h-px bg-border" /><DropdownMenu.Item className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm outline-none hover:bg-muted" onSelect={() => { logout(); router.replace("/login"); }}><LogOut className="size-4" />Logout</DropdownMenu.Item></DropdownMenu.Content></DropdownMenu.Portal></DropdownMenu.Root>; }

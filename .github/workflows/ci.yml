@@ -1,0 +1,24 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r backend/requirements.txt mypy pytest-cov
+      - run: black --check backend/app backend/tests backend/migrations
+      - run: ruff check backend/app backend/tests backend/migrations
+      - run: PYTHONPATH=backend mypy backend/app --ignore-missing-imports
+      - run: PYTHONPATH=backend pytest backend/tests --cov=backend/app --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        with: { name: coverage, path: coverage.xml }
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - run: docker build -f docker/backend.Dockerfile .
+      - run: docker build -f docker/worker.Dockerfile .
+      - run: docker build -f docker/nginx.Dockerfile .
